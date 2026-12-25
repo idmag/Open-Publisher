@@ -1,0 +1,83 @@
+{
+  "name": "open-publisher",
+  "version": "1.0.0",
+  "description": "Open Publisher — a full desktop publishing application modelled on Microsoft Publisher (text/picture frames, shapes, WordArt, tables, charts, calendars, colour schemes, master pages, linked text, templates, mail merge, PDF/HTML/PNG export, Pack and Go).",
+  "main": "electron/main.js",
+  "author": "Open Publisher contributors",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "electron .",
+    "start:web": "python3 -m http.server 8734 --bind 127.0.0.1",
+    "smoke": "electron electron/smoke.js",
+    "check": "node scripts/check.js",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:win:installer": "electron-builder --win nsis --x64",
+    "dist:win:portable": "electron-builder --win portable --x64",
+    "dist:linux": "electron-builder --linux AppImage --x64",
+    "dist:mac": "electron-builder --mac dmg --x64"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.openpublisher.desktop",
+    "productName": "Open Publisher",
+    "copyright": "Copyright © 2026 Open Publisher contributors",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "electron/main.js",
+      "electron/preload.js",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "opub",
+        "name": "Open Publisher Document",
+        "description": "Open Publisher publication",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Open-Publisher-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Open Publisher",
+      "uninstallDisplayName": "Open Publisher",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Open-Publisher-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Office;Publishing;Graphics"
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "target": [{ "target": "dmg", "arch": ["x64"] }]
+    }
+  }
+}
