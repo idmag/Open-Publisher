@@ -76,7 +76,7 @@ input[type=color].rcolor{width:34px;height:26px;border:1px solid #cdb4bc;border-
 .pageWrap{position:relative;flex:0 0 auto}
 .page{background:#fff;box-shadow:0 2px 14px rgba(30,5,20,.35);position:relative;overflow:hidden;transform-origin:top left}
 .page.twoUp{margin-right:-36px} /* pages in a spread sit closer: handled by gap override below */
-#pages.two{gap:2px}
+#pages.two{gap:2px;flex-wrap:wrap;justify-content:center}
 .page.editingMaster{box-shadow:0 0 0 3px #FFC000,0 2px 14px rgba(30,5,20,.35)}
 /* objects */
 .obj{position:absolute;cursor:move;user-select:none}
@@ -208,6 +208,9 @@ table.mini th{background:#f9e8ef;color:var(--brand)}
 .helpTable td:first-child{width:170px;color:var(--brand);font-weight:600}
 /* wordart text helpers (render sets inline styles too) */
 .waHyper{font-style:italic}.waShadow{text-shadow:2pt 2pt 0 rgba(0,0,0,.28)}
+/* ------- narrower windows: give the page more room ------- */
+@media (max-width:1280px){#rightPane{width:220px;flex-basis:220px}#pagesPane{width:96px;flex-basis:96px}.thumb{width:76px}}
+@media (max-width:1024px){#rightPane{width:190px;flex-basis:190px}}
 /* ------- print ------- */
 @page{size:letter;margin:0}
 @media print{
@@ -215,7 +218,8 @@ table.mini th{background:#f9e8ef;color:var(--brand)}
   #titlebar,#ribbonTabs,#ribbonBars,#pagesPane,#rightPane,#statusbar,#rulerRow,#rulerLeft,#backstage,#modalRoot,.popover,#toastRoot{display:none!important}
   #mainRow,#workspace,#midRow,#canvasScroll{overflow:visible!important;display:block!important;background:#fff!important;height:auto!important}
   #pages{padding:0!important;margin:0!important;display:block!important;width:auto!important}
-  .pageWrap{transform:none!important;margin:0!important;page-break-after:always;break-after:page}
+  .pageWrap{transform:none!important;width:auto!important;height:auto!important;margin:0!important;page-break-after:always;break-after:page}
+  .pageScale{transform:none!important;width:auto!important;height:auto!important}
   .page{transform:none!important;box-shadow:none!important;margin:0!important}
   .page:last-child{page-break-after:auto}
   .obj.selected{outline:none!important}

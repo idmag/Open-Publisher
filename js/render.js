@@ -206,7 +206,7 @@ function chartSVG(obj){
   const palette=[obj.color||cs[0],cs[1],cs[2],cs[3],cs[0],cs[1]];
   const W=640,H=400,ml=54,mr=16,mt=obj.title?44:18,mb=38, cw=W-ml-mr, ch=H-mt-mb;
   const max=Math.max(...values,1)*1.15;
-  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;display:block">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">`;
   if(obj.title)s+=`<text x="${W/2}" y="26" text-anchor="middle" font-size="21" font-weight="bold" fill="#262626" font-family="Calibri">${OP.esc(obj.title)}</text>`;
   const grid=(v,y)=>`<line x1="${ml}" y1="${y}" x2="${ml+cw}" y2="${y}" stroke="#D9D9D9" stroke-width="1"/><text x="${ml-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#595959">${Math.round(v*10)/10}</text>`;
   if(obj.chartType==='pie'){
@@ -266,13 +266,13 @@ function tableHTML(obj,pageIdx){
   html+='</table>';
   return html;
 }
-OP.objectInnerHTML=(obj,pageIdx)=>{
+OP.objectInnerHTML=(obj,pageIdx,opts={})=>{
   switch(obj.type){
     case 'textbox':{
       const flow=OP._flows&&OP._flows.map[obj.id];
       const isFlowChunk=OP._flows&&OP._flows.visited&&OP._flows.visited.has(obj.id)&&!(obj.linkPrev==null);
       const raw=isFlowChunk?(flow||''):(obj.html||'');
-      const editing=(OP.S.editingId===obj.id);
+      const editing=(OP.S.editingId===obj.id)&&!opts.static; /* thumbnails/export copies are never editable */
       const html=editing?raw:OP.replaceFields(raw,pageIdx,OP.S.doc.pages.length,OP.previewRecord(),OP.S.doc.businessInfo);
       const ts=txtStyle(obj,pageIdx);
       const justify=obj.valign==='middle'?'center':obj.valign==='bottom'?'flex-end':'flex-start';
@@ -305,7 +305,7 @@ OP.renderObjectDiv=(obj,pageIdx,idx,opts={})=>{
   const style=`left:${obj.x}in;top:${obj.y}in;width:${obj.w}in;height:${obj.h}in;transform:rotate(${obj.rot||0}deg);opacity:${obj.opacity??1};z-index:${editing?9000:(isMaster?5:10+idx)};${obj.visible===false&&!opts.static?'display:none;':''}${obj.locked&&!opts.static?'':''}`;
   const cls=['obj',obj.type+'Obj',sel?'selected':'',editing?'editing':'',obj.locked?'lockedObj':'',isMaster?'masterObj':''].filter(Boolean).join(' ');
   const badges=!opts.static?`${flow?'<div class="overflowBadge">⤓ text overflows — link or resize</div>':''}${obj.linkNext||obj.linkPrev?'<div class="linkBadge">⛓ linked</div>':''}`:'';
-  return`<div class="${cls}" data-oid="${obj.id}" data-page="${pageIdx}" data-master="${isMaster?1:0}" title="${OP.esc(obj.name||obj.type)}" style="${style}"><div class="objInner">${OP.objectInnerHTML(obj,pageIdx)}</div>${badges}${isMaster&&OP.S.editingMasterId?'<div class="masterObjTag">master</div>':''}${sel?handlesHTML(obj):''}${sel&&obj.type==='table'&&!opts.static?tableColHandles(obj):''}</div>`;
+  return`<div class="${cls}" data-oid="${obj.id}" data-page="${pageIdx}" data-master="${isMaster?1:0}" title="${OP.esc(obj.name||obj.type)}" style="${style}"><div class="objInner">${OP.objectInnerHTML(obj,pageIdx,opts)}</div>${badges}${isMaster&&OP.S.editingMasterId?'<div class="masterObjTag">master</div>':''}${sel?handlesHTML(obj):''}${sel&&obj.type==='table'&&!opts.static?tableColHandles(obj):''}</div>`;
 };
 function tableColHandles(obj){
   const total=obj.colW.reduce((a,b)=>a+b,0)||1; let acc=0,out='';
@@ -412,12 +412,14 @@ OP.renderAll=()=>{
   OP.computeFlows();
   const dims=OP.pageDims(doc); const zoom=OP.S.zoom;
   const pagesEl=$('#pages'); pagesEl.classList.toggle('two',OP.S.view==='two');
-  pagesEl.style.width=OP.S.view==='two'?'fit-content':'';
+  /* two-page view: two pages per row (a spread), wrapping after each pair */
+  pagesEl.style.width=OP.S.view==='two'?`calc(${dims.w*zoom*2}in + 6px)`:'';
+  pagesEl.style.marginLeft=OP.S.view==='two'?'auto':''; pagesEl.style.marginRight=OP.S.view==='two'?'auto':'';
   /* print page size */
   const ps=$('#printStyle'); if(ps)ps.textContent=`@page{size:${dims.w}in ${dims.h}in;margin:0}`;
   let html='';
   doc.pages.forEach((page,i)=>{
-    html+=`<div class="pageWrap" data-wrapidx="${i}" style="width:${dims.w*zoom}in;height:${dims.h*zoom}in"><div style="transform:scale(${zoom});transform-origin:top left;width:${dims.w}in;height:${dims.h}in">${OP.pageInnerHTML(page,i,{})}</div></div>`;
+    html+=`<div class="pageWrap" data-wrapidx="${i}" style="width:${dims.w*zoom}in;height:${dims.h*zoom}in"><div class="pageScale" style="transform:scale(${zoom});transform-origin:top left;width:${dims.w}in;height:${dims.h}in">${OP.pageInnerHTML(page,i,{})}</div></div>`;
   });
   pagesEl.innerHTML=html;
   /* master banner */
@@ -436,9 +438,30 @@ OP.renderAll=()=>{
   OP.updateStatus&&OP.updateStatus();
   OP.queueAutosave&&OP.queueAutosave();
 };
+/* Cheap structural signature so thumbnails are only rebuilt when the document
+   actually changes (rebuilding them re-decodes every picture on every render). */
+let _thumbSig='';
+function thumbSignature(doc){
+  const dims=OP.pageDims(doc);
+  const objSig=o=>[o.id,o.type,OP.round(o.x||0,2),OP.round(o.y||0,2),OP.round(o.w||0,2),OP.round(o.h||0,2),o.rot||0,o.visible===false?0:1,
+    o.type==='textbox'?((o.html||'').length+OP.htmlToText(o.html).slice(0,40)):'',
+    o.type==='picture'?((o.src||'').length+'|'+(o.caption||'')):'',
+    o.type==='table'?o.cells.flat().map(c=>c.html||'').join('').length:'',
+    o.type==='shape'?o.shape:'', o.type==='wordart'?o.text:''].join(':');
+  try{
+    return dims.w+'x'+dims.h+';'+doc.pages.map(p=>p.id+'['+p.objects.map(objSig).join(',')+']'+JSON.stringify(p.background||{})).join('|')+';M'+doc.masters.map(m=>m.objects.map(objSig).join(',')).join('|')+';'+(OP.S.editingMasterId?'master':'');
+  }catch(e){return Math.random().toString(36);}
+}
 OP.renderThumbs=()=>{
   const doc=OP.S.doc; const dims=OP.pageDims(doc);
   const box=$('#thumbs'); if(!box)return;
+  const sig=thumbSignature(doc);
+  if(sig===_thumbSig&&box.children.length===doc.pages.length){
+    /* content unchanged: just move the selected-page highlight */
+    $$('.thumbWrap',box).forEach(el=>el.classList.toggle('sel',+el.dataset.thumb===OP.S.pageIdx));
+    return;
+  }
+  _thumbSig=sig;
   const tw=92, scale=(tw/96)/dims.w;
   let html='';
   doc.pages.forEach((p,i)=>{
