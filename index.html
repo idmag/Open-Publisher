@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Publisher — Desktop Publishing</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/app.css">
+<style id="printStyle">@page{size:8.5in 11in;margin:0}</style>
+</head>
+<body>
+<div id="titlebar">
+  <div class="logo">P</div>
+  <div class="appname">Open Publisher</div>
+  <div class="doctitle" id="docTitleLabel">— Untitled</div>
+  <div id="qat">
+    <button class="qbtn" data-act="backstage-new" title="New (Ctrl+N)"><span class="ic">▭</span>New</button>
+    <button class="qbtn" data-act="open" title="Open (Ctrl+O)"><span class="ic">📂</span>Open</button>
+    <button class="qbtn" data-act="save" title="Save (Ctrl+S)"><span class="ic">💾</span>Save</button>
+    <button class="qbtn" id="undoBtn" data-act="undo" title="Undo (Ctrl+Z)"><span class="ic">↶</span></button>
+    <button class="qbtn" id="redoBtn" data-act="redo" title="Redo (Ctrl+Y)"><span class="ic">↷</span></button>
+    <button class="qbtn" data-act="print" title="Print (Ctrl+P)"><span class="ic">🖨</span>Print</button>
+    <button class="qbtn" data-act="export-pdf" title="Export PDF"><span class="ic">PDF</span></button>
+    <button class="qbtn" data-act="help" title="Help &amp; shortcuts"><span class="ic">?</span></button>
+  </div>
+</div>
+
+<nav id="ribbonTabs">
+  <button class="rtab" id="fileTab" data-act="backstage">File</button>
+  <button class="rtab active" data-tab="home">Home</button>
+  <button class="rtab" data-tab="insert">Insert</button>
+  <button class="rtab" data-tab="pagedesign">Page Design</button>
+  <button class="rtab ctxTab" data-tab="textbox" style="display:none">Text Box</button>
+  <button class="rtab ctxTab" data-tab="picture" style="display:none">Picture Format</button>
+  <button class="rtab ctxTab" data-tab="shapeformat" style="display:none">Shape Format</button>
+  <button class="rtab ctxTab" data-tab="table" style="display:none">Table Design</button>
+  <button class="rtab ctxTab" data-tab="chart" style="display:none">Chart Design</button>
+  <button class="rtab" data-tab="mailings">Mailings</button>
+  <button class="rtab" data-tab="view">View</button>
+  <button class="rtab" data-tab="review">Review</button>
+</nav>
+
+<div id="ribbonBars">
+  <!-- HOME -->
+  <div class="ribbonPanel active" data-panel="home">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="cut"><span class="bic">✂</span>Cut</button>
+      <button class="rbtn big" data-act="copy"><span class="bic">⧉</span>Copy</button>
+      <button class="rbtn big" data-act="paste"><span class="bic">📋</span>Paste</button>
+    </div><div class="glabel">Clipboard</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <select class="rselect fontFamilySel" style="width:138px" title="Font"></select>
+        <select class="rselect fontSizeSel" style="width:58px" title="Font size"></select>
+        <input type="color" class="rcolor fontColorInp" value="#262626" title="Font colour">
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn fmtBtn" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button class="rbtn fmtBtn" data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button class="rbtn fmtBtn" data-fmt="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button class="rbtn fmtBtn" data-fmt="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <input type="color" class="rcolor" id="highlightInp" value="#fff2cc" title="Text highlight">
+        <button class="rbtn" data-act="clearFmt" title="Clear formatting">⌫ Clear</button>
+      </div>
+    </div><div class="glabel">Font</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn alignBtn" data-align="left" title="Align left">⬅</button>
+        <button class="rbtn alignBtn" data-align="center" title="Centre">⬌</button>
+        <button class="rbtn alignBtn" data-align="right" title="Align right">➡</button>
+        <button class="rbtn alignBtn" data-align="justify" title="Justify">☰</button>
+        <select class="rselect" id="lineSpacingSel" title="Line spacing">
+          <option value="1">Single</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">Double</option><option value="2.5">2.5</option>
+        </select>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="bullets" title="Bullets">•≡ Bullets</button>
+        <button class="rbtn" data-act="numbering" title="Numbering">1≡ Numbering</button>
+        <button class="rbtn" data-act="increaseIndent" title="Increase indent">➥</button>
+        <button class="rbtn" data-act="decreaseIndent" title="Decrease indent">⬅</button>
+      </div>
+    </div><div class="glabel">Paragraph</div></div>
+    <div class="rgroup"><div class="rbtms" style="display:flex;gap:4px;align-items:stretch;flex:1">
+      <button class="rbtn big" data-act="tool-textbox"><span class="bic">▭</span>Text Box</button>
+      <button class="rbtn big" data-act="insert-picture"><span class="bic">🖼</span>Picture</button>
+      <button class="rbtn big" data-act="shapes-gallery"><span class="bic">★</span>Shapes</button>
+    </div><div class="glabel">Draw</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="bring-forward">Bring Forward</button>
+        <button class="rbtn" data-act="send-backward">Send Backward</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="align-menu" title="Align objects">Align ▾</button>
+        <button class="rbtn" data-act="group">Group</button>
+        <button class="rbtn" data-act="ungroup">Ungroup</button>
+        <button class="rbtn" data-act="duplicate">Duplicate</button>
+      </div>
+    </div><div class="glabel">Arrange</div></div>
+  </div>
+
+  <!-- INSERT -->
+  <div class="ribbonPanel" data-panel="insert">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="tool-textbox"><span class="bic">▭</span>Text Box</button>
+      <button class="rbtn big" data-act="wordart-gallery"><span class="bic">A</span>WordArt</button>
+      <button class="rbtn big" data-act="symbols"><span class="bic">Ω</span>Symbols</button>
+    </div><div class="glabel">Text</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="insert-picture"><span class="bic">🖼</span>Picture</button>
+      <button class="rbtn big" data-act="picture-url"><span class="bic">🌐</span>Online…</button>
+      <button class="rbtn big" data-act="clipart-gallery"><span class="bic">✿</span>Clip Art</button>
+    </div><div class="glabel">Images (Ch.3)</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="shapes-gallery"><span class="bic">★</span>Shapes ▾</button>
+      <button class="rbtn big" data-act="tool-line"><span class="bic">╱</span>Line</button>
+      <button class="rbtn big" data-act="building-blocks-menu"><span class="bic">▦</span>Building Blocks</button>
+    </div><div class="glabel">Illustrations</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="insert-table-dialog">▦ Table…</button>
+        <button class="rbtn" data-act="import-spreadsheet">Import Spreadsheet (CSV)</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="insert-chart-dialog">📊 Chart…</button>
+        <button class="rbtn" data-act="import-word">Import Word Document (.docx)</button>
+      </div>
+    </div><div class="glabel">Table &amp; Chart (Ch.6)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="insert-page-number">Page Number field</button>
+        <button class="rbtn" data-act="insert-date">Date &amp; Time field</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="save-building-block">Save selection as Building Block</button>
+        <button class="rbtn" data-act="business-info-block">Business Info block</button>
+      </div>
+    </div><div class="glabel">Fields &amp; Blocks (Ch.4/7)</div></div>
+  </div>
+
+  <!-- PAGE DESIGN -->
+  <div class="ribbonPanel" data-panel="pagedesign">
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="page-size-menu">Size ▾</button>
+        <button class="rbtn" data-act="orientation" id="orientBtn">Orientation: Portrait</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="margins-menu">Margins ▾</button>
+        <button class="rbtn" data-act="page-setup-dialog">Page Setup…</button>
+      </div>
+    </div><div class="glabel">Page Setup (Ch.2)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="columns-dialog">Columns…</button>
+        <button class="rbtn" data-act="background-dialog">Page Background…</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="guides-menu">Guides ▾</button>
+        <button class="rbtn" data-act="toggle-snap" id="snapBtn">Snap to Guides</button>
+      </div>
+    </div><div class="glabel">Layout &amp; Guides</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="schemes-gallery"><span class="bic">🎨</span>Colour Schemes</button>
+      <button class="rbtn big" data-act="edit-master"><span class="bic">▤</span>Master Page</button>
+      <button class="rbtn big" data-act="templates-open"><span class="bic">▭</span>Templates…</button>
+    </div><div class="glabel">Design (Ch.4/5)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="add-page">Insert Page</button>
+        <button class="rbtn" data-act="duplicate-page">Duplicate Page</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="delete-page">Delete Page</button>
+        <button class="rbtn" data-act="calendar-dialog">Calendar Page…</button>
+      </div>
+    </div><div class="glabel">Pages (Ch.4/5)</div></div>
+  </div>
+
+  <!-- TEXT BOX FORMAT -->
+  <div class="ribbonPanel" data-panel="textbox">
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <select class="rselect fontFamilySel" style="width:138px"></select>
+        <select class="rselect fontSizeSel" style="width:58px"></select>
+        <input type="color" class="rcolor fontColorInp" value="#262626">
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn fmtBtn" data-fmt="bold"><b>B</b></button>
+        <button class="rbtn fmtBtn" data-fmt="italic"><i>I</i></button>
+        <button class="rbtn fmtBtn" data-fmt="underline"><u>U</u></button>
+        <button class="rbtn" data-act="wordart-apply">WordArt Styles ▾</button>
+      </div>
+    </div><div class="glabel">Font &amp; WordArt (Ch.3/4)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Text fit</span>
+        <select class="rselect" id="autofitSel"><option value="none">Do not autofit</option><option value="shrink">Shrink to fit</option><option value="grow">Grow box to fit</option></select>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Vertical</span>
+        <button class="rbtn valignBtn" data-valign="top">Top</button>
+        <button class="rbtn valignBtn" data-valign="middle">Middle</button>
+        <button class="rbtn valignBtn" data-valign="bottom">Bottom</button>
+      </div>
+    </div><div class="glabel">Text Box (Ch.5)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="link-next" title="Link this box to the next text box you click">Link to Next Box ▸</button>
+        <button class="rbtn" data-act="break-link">Break Link</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="text-columns-dialog">Text Columns…</button>
+        <button class="rbtn" data-act="wrap-toggle" id="wrapBtn">Text Wrap: On</button>
+      </div>
+    </div><div class="glabel">Linking &amp; Flow (Ch.5)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Fill</span><input type="color" class="rcolor" id="tbFillInp" value="#ffffff">
+        <button class="rbtn" data-act="tb-fill-none">None</button>
+        <span class="rlab">Line</span><input type="color" class="rcolor" id="tbLineInp" value="#771c3f">
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="box-shadow-toggle">Shadow</button>
+        <button class="rbtn" data-act="box-bevel-toggle">3-D Bevel</button>
+        <button class="rbtn" data-act="bring-forward">Forward</button>
+        <button class="rbtn" data-act="send-backward">Backward</button>
+      </div>
+    </div><div class="glabel">Shape Styles</div></div>
+  </div>
+
+  <!-- PICTURE FORMAT -->
+  <div class="ribbonPanel" data-panel="picture">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="insert-picture"><span class="bic">🖼</span>Replace…</button>
+      <button class="rbtn big" data-act="picture-url"><span class="bic">🌐</span>Online…</button>
+      <button class="rbtn big" data-act="pic-caption"><span class="bic">✎</span>Caption</button>
+    </div><div class="glabel">Picture (Ch.3)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="pic-shape-menu">Picture Shape ▾</button>
+        <button class="rbtn" data-act="pic-reset-crop">Reset Crop</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Border</span><input type="color" class="rcolor" id="picBorderInp" value="#4472C4">
+        <select class="rselect" id="picBorderW"><option value="0">None</option><option value="1">1pt</option><option value="2.25" selected>2.25pt</option><option value="4.5">4.5pt</option><option value="6">6pt</option></select>
+      </div>
+    </div><div class="glabel">Styles &amp; Shapes</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="pic-filter-preset" data-filter="none">Normal</button>
+        <button class="rbtn" data-act="pic-filter-preset" data-filter="bw">B&amp;W</button>
+        <button class="rbtn" data-act="pic-filter-preset" data-filter="sepia">Sepia</button>
+        <button class="rbtn" data-act="pic-filter-preset" data-filter="vivid">Vivid</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Fill effects</span>
+        <button class="rbtn" data-act="pic-gradient-fill">Gradient frame</button>
+        <button class="rbtn" data-act="pic-pattern-fill">Pattern frame</button>
+      </div>
+    </div><div class="glabel">Corrections &amp; Effects</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start"><span class="rlab">Transparency</span><input type="range" id="picOpacityRange" min="10" max="100" value="100" style="width:110px"></div>
+      <div class="rbtns" style="justify-content:flex-start"><span class="rlab">Tint</span><input type="color" class="rcolor" id="picTintInp" value="#4472C4"><button class="rbtn" data-act="pic-tint-apply">Apply tint</button></div>
+    </div><div class="glabel">Transparency &amp; Tint</div></div>
+  </div>
+
+  <!-- SHAPE FORMAT -->
+  <div class="ribbonPanel" data-panel="shapeformat">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="shapes-gallery"><span class="bic">★</span>Change Shape ▾</button>
+      <button class="rbtn big" data-act="tool-line"><span class="bic">╱</span>Line</button>
+    </div><div class="glabel">Shapes (Ch.3)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Fill</span><input type="color" class="rcolor shapeFillInp" value="#4472C4">
+        <button class="rbtn" data-act="shape-fill-menu">Fill Effects ▾</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Outline</span><input type="color" class="rcolor shapeLineInp" value="#203864">
+        <select class="rselect shapeLineStyleSel"><option value="solid">Solid</option><option value="dash">Dashed</option><option value="dot">Dotted</option><option value="none">None</option></select>
+        <select class="rselect shapeLineWSel"><option value="0.75">0.75pt</option><option value="1.5" selected>1.5pt</option><option value="2.25">2.25pt</option><option value="4.5">4.5pt</option></select>
+      </div>
+    </div><div class="glabel">Fill &amp; Outline</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="shape-shadow-toggle">Shadow</button>
+        <button class="rbtn" data-act="shape-bevel-toggle">3-D Bevel</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Tilt X</span><input type="range" class="tiltXRange" min="-45" max="45" value="0" style="width:70px">
+        <span class="rlab">Tilt Y</span><input type="range" class="tiltYRange" min="-45" max="45" value="0" style="width:70px">
+      </div>
+    </div><div class="glabel">3-D Effects</div></div>
+  </div>
+
+  <!-- TABLE DESIGN -->
+  <div class="ribbonPanel" data-panel="table">
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="insert-table-dialog">Insert Table…</button>
+        <button class="rbtn" data-act="import-spreadsheet">Import Spreadsheet</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="table-style-menu">Table Styles ▾</button>
+        <button class="rbtn" data-act="table-header-toggle">Header Row</button>
+      </div>
+    </div><div class="glabel">Table (Ch.6)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="table-add-row">Add Row</button>
+        <button class="rbtn" data-act="table-add-col">Add Column</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="table-del-row">Delete Row</button>
+        <button class="rbtn" data-act="table-del-col">Delete Column</button>
+      </div>
+    </div><div class="glabel">Rows &amp; Columns</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="table-merge">Merge Selected Cells</button>
+        <button class="rbtn" data-act="table-distribute">Auto-fit Columns</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="table-cell-fill-menu">Cell Fill ▾</button>
+        <span class="small mut">Double-click a cell to type. Drag a column edge to resize.</span>
+      </div>
+    </div><div class="glabel">Cells</div></div>
+  </div>
+
+  <!-- CHART DESIGN -->
+  <div class="ribbonPanel" data-panel="chart">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="chart-edit-data"><span class="bic">▦</span>Edit Data</button>
+      <button class="rbtn big" data-act="chart-title-edit"><span class="bic">T</span>Chart Title</button>
+    </div><div class="glabel">Data (Ch.6)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn chartTypeBtn" data-ctype="bar">Column</button>
+        <button class="rbtn chartTypeBtn" data-ctype="barH">Bar</button>
+        <button class="rbtn chartTypeBtn" data-ctype="line">Line</button>
+        <button class="rbtn chartTypeBtn" data-ctype="pie">Pie</button>
+        <button class="rbtn chartTypeBtn" data-ctype="area">Area</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Series colour</span><input type="color" class="rcolor" id="chartColorInp" value="#4472C4">
+        <button class="rbtn" data-act="chart-labels-toggle">Data Labels</button>
+        <button class="rbtn" data-act="chart-legend-toggle">Legend</button>
+      </div>
+    </div><div class="glabel">Type &amp; Style</div></div>
+  </div>
+
+  <!-- MAILINGS -->
+  <div class="ribbonPanel" data-panel="mailings">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="merge-recipients"><span class="bic">✉</span>Select Recipients</button>
+      <button class="rbtn big" data-act="merge-field-menu"><span class="bic">&lt;&gt;</span>Insert Merge Field ▾</button>
+    </div><div class="glabel">Mail Merge (Ch.10)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="merge-preview-toggle" id="mergePreviewBtn">Preview Results</button>
+        <button class="rbtn" data-act="merge-record-prev">◀ Record</button>
+        <button class="rbtn" data-act="merge-record-next">Record ▶</button>
+        <span class="rlab" id="mergeRecordLabel">No data source</span>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="merge-filter">Filter Recipients…</button>
+        <button class="rbtn" data-act="merge-check">Check for Errors</button>
+      </div>
+    </div><div class="glabel">Preview &amp; Filter</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="merge-finish"><span class="bic">✓</span>Finish &amp; Merge ▾</button>
+      <button class="rbtn big" data-act="merge-email"><span class="bic">✉</span>E-mail Merge</button>
+    </div><div class="glabel">Finish (Ch.10)</div></div>
+  </div>
+
+  <!-- VIEW -->
+  <div class="ribbonPanel" data-panel="view">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="zoom-fit"><span class="bic">⤢</span>Fit Page</button>
+      <button class="rbtn big" data-act="zoom-100"><span class="bic">100%</span>Actual Size</button>
+      <button class="rbtn big" data-act="zoom-fit-width"><span class="bic">↔</span>Fit Width</button>
+    </div><div class="glabel">Zoom (Ch.1/2)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn viewModeBtn on" data-vmode="single">Single Page</button>
+        <button class="rbtn viewModeBtn" data-vmode="two">Two-Page View</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="toggle-rulers" id="rulersBtn">Rulers</button>
+        <button class="rbtn" data-act="toggle-grid" id="gridBtn">Grid</button>
+        <button class="rbtn" data-act="toggle-margin-guides" id="marginGuidesBtn">Margin Guides</button>
+      </div>
+    </div><div class="glabel">Display</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="toggle-snap">Snap to Grid/Guides</button>
+        <button class="rbtn" data-act="show-selection-pane">Selection Pane</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <span class="rlab">Units</span>
+        <select class="rselect" id="unitSel"><option value="inch">Inches</option><option value="cm">Centimetres</option><option value="mm">Millimetres</option><option value="pt">Points</option><option value="pica">Picas</option></select>
+        <button class="rbtn" data-act="options-dialog">Options…</button>
+      </div>
+    </div><div class="glabel">Guides &amp; Units (Ch.2)</div></div>
+  </div>
+
+  <!-- REVIEW -->
+  <div class="ribbonPanel" data-panel="review">
+    <div class="rgroup"><div class="rbtns">
+      <button class="rbtn big" data-act="design-checker"><span class="bic">✓</span>Design Checker</button>
+      <button class="rbtn big" data-act="spellcheck-toggle" id="spellBtn"><span class="bic">A✓</span>Spelling</button>
+    </div><div class="glabel">Proofing (Ch.7)</div></div>
+    <div class="rgroup"><div class="rrow">
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="doc-properties">Document Properties…</button>
+        <button class="rbtn" data-act="business-info-dialog">Business Information…</button>
+      </div>
+      <div class="rbtns" style="justify-content:flex-start">
+        <button class="rbtn" data-act="word-count">Word Count</button>
+        <button class="rbtn" data-act="help">Help &amp; Shortcuts</button>
+      </div>
+    </div><div class="glabel">Finalise (Ch.7)</div></div>
+  </div>
+</div>
+
+<div id="mainRow">
+  <aside id="pagesPane">
+    <div class="paneHead"><span>PAGES</span><span id="masterBadge" class="small mut"></span></div>
+    <div id="thumbs"></div>
+    <div class="paneFoot">
+      <button class="sbtn" data-act="add-page" title="Insert page after current">＋ Page</button>
+      <button class="sbtn" data-act="duplicate-page" title="Duplicate page">⧉</button>
+      <button class="sbtn" data-act="delete-page" title="Delete page">🗑</button>
+    </div>
+  </aside>
+
+  <section id="workspace">
+    <div id="rulerRow">
+      <div id="rulerCorner" title="Drag to re-zero rulers • Double-click to reset">⊕</div>
+      <div id="rulerTop"><div id="rulerTopInner"><canvas id="rulerTopCanvas" height="22"></canvas></div></div>
+    </div>
+    <div id="midRow">
+      <div id="rulerLeft"><div id="rulerLeftInner"><canvas id="rulerLeftCanvas" width="22"></canvas></div></div>
+      <div id="canvasScroll">
+        <div id="pages"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="rightPane">
+    <div class="paneTabs">
+      <button class="ptab active" data-ptab="props">Properties</button>
+      <button class="ptab" data-ptab="sel">Selection Pane</button>
+    </div>
+    <div id="propsBody"></div>
+    <div id="selBody"></div>
+  </aside>
+
+  <div id="backstage">
+    <div id="bsNav">
+      <button class="bsBack" data-bs="close">← Back</button>
+      <button data-bs="new" class="active">New</button>
+      <button data-bs="open">Open</button>
+      <button data-bs="save">Save</button>
+      <button data-bs="saveas">Save As</button>
+      <button data-bs="export">Export / Publish</button>
+      <button data-bs="print">Print</button>
+      <button data-bs="info">Info</button>
+      <button data-bs="templates">Templates</button>
+      <button data-bs="close">Close</button>
+    </div>
+    <div id="bsMain"></div>
+  </div>
+</div>
+
+<footer id="statusbar">
+  <span id="statPage">Page 1 of 1</span>
+  <span id="statSel" class="mut" style="color:#ffd7e6"></span>
+  <span id="statWarn" style="color:#FFC000"></span>
+  <span class="sp"></span>
+  <span id="statWords"></span>
+  <button class="statBtn" data-act="zoom-out" title="Zoom out">−</button>
+  <input type="range" id="zoomRange" min="15" max="400" value="85">
+  <span id="zoomPct">85%</span>
+  <button class="statBtn" data-act="zoom-in" title="Zoom in">＋</button>
+  <button class="statBtn viewModeBtn on" data-vmode="single">Single</button>
+  <button class="statBtn viewModeBtn" data-vmode="two">Two-Page</button>
+</footer>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="js/utils.js"></script>
+<script src="js/model.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/render.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/io.js"></script>
+<script src="js/ribbon.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
