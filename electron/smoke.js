@@ -3,6 +3,7 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 app.disableHardwareAcceleration();
 
@@ -20,7 +21,7 @@ app.whenReady().then(async () => {
   await win.loadFile(path.join(__dirname, '..', 'index.html'));
   await new Promise(r => setTimeout(r, 1200));
 
-  const result = await win.webContents.executeJavaScript(`(() => {
+  const result = await win.webContents.executeJavaScript(`(async () => {
     const out = { checks: {}, errors: [] };
     const check = (name, cond, extra) => { out.checks[name] = !!cond; if (!cond) out.errors.push(name + (extra ? ': ' + extra : '')); };
     try {
@@ -32,6 +33,9 @@ app.whenReady().then(async () => {
       check('ribbon tabs present', document.querySelectorAll('.rtab').length >= 10);
       check('backstage exists', !!document.querySelector('#backstage'));
       check('rulers drawn', document.querySelectorAll('#rulerTopCanvas').length === 1);
+
+      /* unsaved-changes guard helper present */
+      check('discard guard present', typeof OP.confirmDiscardChanges === 'function');
 
       /* build a doc with every object type */
       OP.setDocument(OP.newDoc({ title: 'Smoke Test' }));
@@ -67,8 +71,15 @@ app.whenReady().then(async () => {
       const ed = document.querySelector('[contenteditable="true"]');
       check('text edit mode', !!ed);
       if (ed) { ed.focus(); document.execCommand('selectAll', false, null); document.execCommand('insertText', false, 'Edited smoke text'); }
+      /* let any autosave debounce fire so the save path is exercised too */
+      await new Promise(r => setTimeout(r, 350));
       OP.saveEditing();
       check('edit saved to model', OP.htmlToText(OP.S.doc.pages[0].objects[0].html).includes('Edited smoke text'));
+
+      /* two-page view + print styles exist */
+      const pagesEl = document.querySelector('#pages');
+      check('two-page container present', !!pagesEl);
+      check('print stylesheet present', !!document.querySelector('#printStyle'));
 
       /* linked flow (newsletter) */
       const nl = OP.templateById('newsletter').make();
@@ -115,7 +126,7 @@ app.whenReady().then(async () => {
   let shot = '';
   try {
     const img = await win.webContents.capturePage();
-    shot = '/tmp/open-publisher-smoke.png';
+    shot = process.env.SMOKE_SHOT || path.join(os.tmpdir(), 'open-publisher-smoke.png');
     fs.writeFileSync(shot, img.toPNG());
   } catch (e) { errors.push('screenshot failed: ' + e.message); }
 

@@ -81,7 +81,7 @@ OP.sendBackward=()=>reorderSelected(-1);
 /* ---------- font formatting ---------- */
 function editingElementFor(obj){
   if(!obj||obj.type!=='textbox')return null;
-  return $(`.obj[data-oid="${CSS.escape(obj.id)}"] .objtxt[contenteditable="true"]`);
+  return $(`#pages .obj[data-oid="${CSS.escape(obj.id)}"] .objtxt[contenteditable="true"]`);
 }
 function saveEditHtml(obj){
   const el=editingElementFor(obj);if(el)obj.html=el.innerHTML;
@@ -101,7 +101,7 @@ function wrapSelectionWith(styleText){
 }
 function enterEditSelectAll(obj){
   OP.S.editingId=obj.id;OP.S.selIds=new Set([obj.id]);OP.renderAll();
-  const el=$(`.obj[data-oid="${CSS.escape(obj.id)}"] .objtxt`);
+  const el=$(`#pages .obj[data-oid="${CSS.escape(obj.id)}"] .objtxt`);
   if(el){el.setAttribute('contenteditable','true');el.focus();
     try{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}}
   return el;
@@ -682,7 +682,7 @@ function bindPropsEvents(){
     }
     const prop=t.dataset.prop;if(!prop)return;
     if(prop==='opacityRange'){obj.opacity=+t.value/100;OP.updateObjDOM(obj);return;}
-    if(prop==='cropScalePct'){obj.cropScale=+t.value/100;const lbl=body.querySelector('[data-rangeval="cropScalePct"]');if(lbl)lbl.textContent=t.value;const inner=$(`.obj[data-oid="${CSS.escape(obj.id)}"] .objInner`);if(inner)inner.innerHTML=OP.objectInnerHTML(obj,OP.S.pageIdx);OP.S.dirty=true;return;}
+    if(prop==='cropScalePct'){obj.cropScale=+t.value/100;const lbl=body.querySelector('[data-rangeval="cropScalePct"]');if(lbl)lbl.textContent=t.value;const inner=$(`#pages .obj[data-oid="${CSS.escape(obj.id)}"] .objInner`);if(inner)inner.innerHTML=OP.objectInnerHTML(obj,OP.S.pageIdx);OP.S.dirty=true;return;}
     let v=t.value;
     if(t.type==='range'||NUMERIC_PATHS.includes(prop)){v=parseFloat(v);if(isNaN(v))return;}
     if(prop==='columns')v=Math.round(v);
@@ -690,7 +690,7 @@ function bindPropsEvents(){
     /* filters live-update picture without full rerender */
     setPath(obj,prop,v);
     const lbl=body.querySelector(`[data-rangeval="${prop}"]`);if(lbl)lbl.textContent=t.value;
-    if(prop.startsWith('filters.')||prop.startsWith('crop')){const inner=$(`.obj[data-oid="${CSS.escape(obj.id)}"] .objInner`);if(inner)inner.innerHTML=OP.objectInnerHTML(obj,OP.S.pageIdx);OP.S.dirty=true;}
+    if(prop.startsWith('filters.')||prop.startsWith('crop')){const inner=$(`#pages .obj[data-oid="${CSS.escape(obj.id)}"] .objInner`);if(inner)inner.innerHTML=OP.objectInnerHTML(obj,OP.S.pageIdx);OP.S.dirty=true;}
     else if(['x','y','w','h','rot'].includes(prop)){if(obj.type==='table'&&(prop==='w'||prop==='h')){/* handled on change */}else OP.updateObjDOM(obj);OP.S.dirty=true;}
   });
   body.addEventListener('change',e=>{
@@ -760,8 +760,10 @@ OP.renderBackstage=section=>{
   const main=$('#bsMain');const doc=OP.S.doc;
   const bindTemplates=()=>{$$('[data-template]',main).forEach(c=>c.onclick=()=>{
     const t=OP.templateById(c.dataset.template);if(!t)return;
-    OP.setDocument(t.make());OP.closeBackstage();OP.activateTab('home');
-    OP.toast('Template “'+t.name+'” loaded — make it yours (double-click text to edit).');
+    OP.confirmDiscardChanges(()=>{
+      OP.setDocument(t.make());OP.closeBackstage();OP.activateTab('home');
+      OP.toast('Template “'+t.name+'” loaded — make it yours (double-click text to edit).');
+    });
   });};
   if(section==='new'||section==='templates'){
     main.innerHTML=`<h1>${section==='templates'?'Templates':'New publication'}</h1><p class="mut">Start from a template (Ch.2) — everything is editable — or begin blank.</p>
@@ -771,8 +773,10 @@ OP.renderBackstage=section=>{
     <h2>Open a template file (.oput)</h2><p class="mut">Saved a custom template with Save As Template? Reopen it here.</p><button class="bigBtn" id="bsOpenTemplate">Open template file…</button>`;
     $$('[data-blank]',main).forEach(c=>c.onclick=()=>{
       const s=OP.PAGE_SIZES[+c.dataset.blank];
-      const d=OP.newDoc({title:'Untitled ('+s.name+')',sizeName:s.name,widthIn:s.w,heightIn:s.h,publicationType:s.web?'web':'print'});
-      OP.setDocument(d);OP.closeBackstage();OP.activateTab('home');
+      OP.confirmDiscardChanges(()=>{
+        const d=OP.newDoc({title:'Untitled ('+s.name+')',sizeName:s.name,widthIn:s.w,heightIn:s.h,publicationType:s.web?'web':'print'});
+        OP.setDocument(d);OP.closeBackstage();OP.activateTab('home');
+      });
     });
     $('#bsOpenTemplate').onclick=()=>pickFile('.oput,.opub,.json',f=>{OP.loadTemplateFile(f).then(()=>OP.closeBackstage());});
     bindTemplates();
@@ -784,7 +788,7 @@ OP.renderBackstage=section=>{
     ${hasAuto?'<h2>Autosave recovery</h2><p class="mut">An autosaved copy of earlier work was found in this browser.</p><div class="bsRow"><button class="ghostBtn" id="bsRestoreAuto">Restore autosaved document</button><button class="ghostBtn" id="bsClearAuto">Clear autosave</button></div>':''}
     <h2>Good to know</h2><p class="mut" style="max-width:640px;line-height:1.6">Classic binary <b>.pub</b> files cannot be opened outside Microsoft Publisher (the format was never documented). Export a PDF from Publisher first, then rebuild with templates here — your new work saves as .opub and exports to PDF/HTML/PNG.</p>`;
     $('#bsOpenBtn').onclick=()=>pickFile('.opub,.json,.oput,.pub',f=>{OP.openDocFile(f);setTimeout(()=>OP.closeBackstage(),50);});
-    const ra=$('#bsRestoreAuto');if(ra)ra.onclick=()=>{const d=OP.loadAutosave();if(d){OP.setDocument(d);OP.closeBackstage();OP.toast('Autosaved document restored.');}};
+    const ra=$('#bsRestoreAuto');if(ra)ra.onclick=()=>OP.confirmDiscardChanges(()=>{const d=OP.loadAutosave();if(d){OP.setDocument(d);OP.closeBackstage();OP.toast('Autosaved document restored.');}});
     const ca=$('#bsClearAuto');if(ca)ca.onclick=()=>{try{localStorage.removeItem('openPublisherAutosave.v1');}catch(e){}OP.renderBackstage('open');};
   }
   else if(section==='info'){

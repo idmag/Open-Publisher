@@ -83,8 +83,12 @@ OP.openDocFile=async file=>{
     OP.infoDialog('Microsoft .pub files',`<p><b>${OP.esc(file.name)}</b> is a classic binary Publisher file, which cannot be decoded outside Microsoft Publisher.</p><p>Workaround: open it in Microsoft Publisher → File → Export → Create PDF/XPS, then use File → Export in Open Publisher for your new editions saved as <b>.opub</b>.</p>`);
     return;
   }
-  const text=await OP.readFileAsText(file);
-  OP.openDocText(text,file.name);
+  const proceed=async()=>{
+    const text=await OP.readFileAsText(file);
+    OP.openDocText(text,file.name);
+  };
+  if(OP.S.dirty){OP.confirmDiscardChanges(proceed);return;}
+  await proceed();
 };
 /* ---------- pictures ---------- */
 OP.insertPictureFile=async(file,at)=>{
@@ -147,6 +151,7 @@ OP.importWordFile=async file=>{
     const head=TbodyTitle(doc,file.name.replace(/\.docx$/i,''),m,dims);
     /* chunk blocks into boxes using capacity estimates */
     const remaining=[...blocks];
+    const allBlocks=[...blocks]; /* full article: the chain's source box must hold ALL of it for flow rendering */
     let guard=0;
     while(remaining.length&&guard++<500){
       const chunk=[];
@@ -170,6 +175,7 @@ OP.importWordFile=async file=>{
         prevId=box.id; box=nextBox;
       }
     }
+    if(firstBox)firstBox.html=allBlocks.join('')||'<p></p>';
     OP.setDocument(doc);
     OP.toast('Word document imported as '+doc.pages.length+' page(s) of linked text boxes. Edit the first box and watch text re-flow (Ch.5).');
   };
@@ -283,7 +289,7 @@ OP.exportPNG=async()=>{
       host.innerHTML=OP.pageInnerHTML(doc.pages[i],i,{static:true});
       const pageNode=host.firstElementChild;
       const inner=pageNode.outerHTML;
-      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(dims.w*DPI)}" height="${Math.round(dims.h*DPI)}"><style>${OP.ESSENTIAL_CSS}</style><foreignObject x="0" y="0" width="${Math.round(dims.w*DPI)}" height="${Math.round(dims.h*DPI)}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${dims.w}in;height:${dims.h}in;transform:scale(${scale});transform-origin:top left">${inner}</div></foreignObject></svg>`;
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(dims.w*DPI)}" height="${Math.round(dims.h*DPI)}"><foreignObject x="0" y="0" width="${Math.round(dims.w*DPI)}" height="${Math.round(dims.h*DPI)}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${dims.w}in;height:${dims.h}in;transform:scale(${scale});transform-origin:top left;margin:0;padding:0;background:#ffffff"><style>${OP.ESSENTIAL_CSS}</style>${inner}</div></foreignObject></svg>`;
       const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
       const url=URL.createObjectURL(blob);
       const img=new Image();
@@ -472,10 +478,14 @@ OP.saveAsTemplate=()=>{
   OP.toast('Template saved (.oput) — reopen it via File → New → “Open a template file”.');
 };
 OP.loadTemplateFile=async file=>{
-  const text=await OP.readFileAsText(file);
-  let raw; try{raw=JSON.parse(text);}catch(e){OP.toast('That is not a template file.');return;}
-  const doc=OP.migrateDoc(raw);doc.id=OP.uid();doc.title=(raw.title||file.name)+' (from template)';
-  OP.setDocument(doc);
+  const proceed=async()=>{
+    const text=await OP.readFileAsText(file);
+    let raw; try{raw=JSON.parse(text);}catch(e){OP.toast('That is not a template file.');return;}
+    const doc=OP.migrateDoc(raw);doc.id=OP.uid();doc.title=(raw.title||file.name)+' (from template)';
+    OP.setDocument(doc);
+  };
+  if(OP.S.dirty){OP.confirmDiscardChanges(proceed);return;}
+  await proceed();
 };
 OP.autosaveNow=()=>{
   if(OP.S.autosave===false)return;

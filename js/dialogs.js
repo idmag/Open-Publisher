@@ -29,6 +29,19 @@ OP.infoDialog=(title,html)=>OP.showModal(title,html,[{label:'Close',primary:true
 OP.confirmDialog=(title,msg,cb)=>{
   OP.showModal(title,`<p>${msg}</p>`,[{label:'Cancel'},{label:'OK',primary:true,onClick:()=>cb&&cb()}]);
 };
+/* Guard for replacing the current document (New/Open/template): never silently
+   discard unsaved work. cb runs only on Discard or after a successful Save. */
+OP.confirmDiscardChanges=cb=>{
+  if(!OP.S.dirty||!OP.S.doc){cb&&cb();return;}
+  OP.showModal('Unsaved changes','<p>This will replace the current publication, which has unsaved changes. (A copy is also kept in browser autosave.)</p>',[
+    {label:'Cancel'},
+    {label:'Discard changes',onClick:()=>cb&&cb()},
+    {label:'Save first, then continue',primary:true,onClick:()=>{
+      Promise.resolve(OP.saveDoc(false)).then(ok=>{if(ok){OP.closeModal();cb&&cb();}});
+      return 'keep';
+    }},
+  ]);
+};
 /* ---------- popovers ---------- */
 let popEl=null,popOutsideHandler=null;
 OP.closePopover=()=>{if(popEl){popEl.remove();popEl=null;}if(popOutsideHandler){document.removeEventListener('pointerdown',popOutsideHandler,true);popOutsideHandler=null;}};
@@ -466,7 +479,7 @@ OP.designCheckerDialog=()=>{
     if(it.objId)OP.selectObject(it.objId,{});
     OP.renderAll();
     const w=$(`.pageWrap[data-wrapidx="${it.pageIdx}"]`);w&&w.scrollIntoView({behavior:'smooth',block:'center'});
-    if(it.objId)setTimeout(()=>{const el2=$(`.obj[data-oid="${CSS.escape(it.objId)}"]`);el2&&el2.scrollIntoView({behavior:'smooth',block:'center'});},80);
+    if(it.objId)setTimeout(()=>{const el2=$(`#pages .obj[data-oid="${CSS.escape(it.objId)}"]`);el2&&el2.scrollIntoView({behavior:'smooth',block:'center'});},80);
   });
 };
 /* ---------- building blocks (Ch.4) ---------- */
