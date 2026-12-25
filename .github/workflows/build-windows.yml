@@ -61,7 +61,28 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build Windows installer + portable EXE
-        run: npm run dist:win
+        shell: pwsh
+        run: |
+          node --version; npm --version
+          $ok = $false
+          for ($i = 1; $i -le 3 -and -not $ok; $i++) {
+            Write-Host "=== electron-builder attempt $i of 3 ==="
+            npm run dist:win 2>&1 | Tee-Object -FilePath "build-attempt-$i.log"
+            if ($LASTEXITCODE -eq 0) { $ok = $true }
+            else { Write-Host "Attempt $i failed with exit code $LASTEXITCODE; waiting 20s before retry..."; Start-Sleep -Seconds 20 }
+          }
+          $lastLog = Get-ChildItem "build-attempt-*.log" | Sort-Object Name | Select-Object -Last 1
+          if ($lastLog) {
+            $tail = Get-Content $lastLog.FullName -Tail 40
+            "## electron-builder output (last attempt, tail)" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+            $tail | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+            foreach ($line in ($tail | Select-Object -Last 6)) {
+              $msg = ($line -replace '[\r\n]+', ' ').Trim()
+              if ($msg.Length -gt 400) { $msg = $msg.Substring(0, 400) }
+              Write-Host "::error::electron-builder: $msg"
+            }
+          }
+          if (-not $ok) { exit 1 }
 
       - name: List build outputs
         shell: pwsh
