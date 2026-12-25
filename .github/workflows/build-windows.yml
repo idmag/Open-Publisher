@@ -62,6 +62,11 @@ jobs:
 
       - name: Build Windows installer + portable EXE
         shell: pwsh
+        env:
+          # electron-builder tries to auto-publish on push/tag CI runs and hard-fails
+          # without a token; --publish never (package.json) makes action-gh-release
+          # the sole publisher. Token kept as belt-and-suspenders.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node --version; npm --version
           $ok = $false

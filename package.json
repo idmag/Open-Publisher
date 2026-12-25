@@ -14,9 +14,9 @@
     "start:web": "python3 -m http.server 8734 --bind 127.0.0.1",
     "smoke": "electron electron/smoke.js",
     "check": "node scripts/check.js",
-    "dist:win": "electron-builder --win nsis portable --x64",
-    "dist:win:installer": "electron-builder --win nsis --x64",
-    "dist:win:portable": "electron-builder --win portable --x64",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:win:installer": "electron-builder --win nsis --x64 --publish never",
+    "dist:win:portable": "electron-builder --win portable --x64 --publish never",
     "dist:linux": "electron-builder --linux AppImage --x64",
     "dist:mac": "electron-builder --mac dmg --x64"
   },
